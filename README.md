@@ -84,7 +84,7 @@ An export holds the interactions, questions, subtitles and groups of a video. Th
 $export = $hihaho->video(123)->export();
 
 foreach ($export->typedInteractionGroups() as $group) {
-    echo $group->name . ' has ' . count($group->interactions) . ' interactions';
+    echo $group->name . ($group->isPopup ? ' opens with a button' : '');
 }
 
 foreach ($export->typedQuestions() as $question) {

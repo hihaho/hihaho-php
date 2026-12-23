@@ -13,6 +13,7 @@ use Hihaho\Sdk\Enums\GroupByPeriod;
 use Hihaho\Sdk\Enums\InteractionType;
 use Hihaho\Sdk\Enums\Locale;
 use Hihaho\Sdk\Enums\PerPage;
+use Hihaho\Sdk\Enums\PopupButtonLabel;
 use Hihaho\Sdk\Enums\QuestionType;
 use Hihaho\Sdk\Enums\RubricMatchStatus;
 use Hihaho\Sdk\Enums\SubtitleType;
@@ -432,8 +433,11 @@ final class ReadEndpointsTest extends ResourceTestCase
     {
         $this->respondWithExport([
             'interaction_groups' => [
-                ['name' => 'Tips', 'color' => '#FF0000', 'sort_order' => 1, 'interactions' => [['type' => 'text', 'start_time' => 1]]],
-                ['name' => 'Plain', 'color' => null, 'sort_order' => 2, 'interactions' => []],
+                ['name' => 'Tips', 'color' => '#FF0000', 'sort_order' => 1, 'is_popup' => true, 'should_pause_on_popup_open' => true,
+                    'popup_button' => ['labelType' => 'custom_text', 'labelText' => 'More', 'left' => '12.50%', 'top' => '80%'], 'interactions' => [['type' => 'text', 'start_time' => 1]]],
+                ['name' => 'Plain', 'color' => null, 'sort_order' => 2, 'is_popup' => false, 'should_pause_on_popup_open' => false, 'popup_button' => null, 'interactions' => []],
+                ['name' => 'New label', 'is_popup' => true, 'popup_button' => ['labelType' => 'star_icon']],
+                ['name' => 'Without popup fields', 'interactions' => []],
             ],
             'question_groups' => [
                 ['ref' => 'g1', 'name' => 'Quiz', 'time' => 30, 'sort_order' => 1, 'show_overview' => true, 'color' => '#00FF00', 'question_refs' => ['q1', 'q2']],
@@ -442,13 +446,24 @@ final class ReadEndpointsTest extends ResourceTestCase
         ]);
 
         $export = $this->hihaho->video(12)->export();
-        [$tips, $plain] = $export->typedInteractionGroups();
+        [$tips, $plain, $newLabel, $withoutPopupFields] = $export->typedInteractionGroups();
         [$coloredSet, $plainSet] = $export->typedQuestionGroups();
 
         $this->assertSame(['Tips', '#FF0000', 1], [$tips->name, $tips->color, $tips->sortOrder]);
+        $this->assertTrue($tips->isPopup);
+        $this->assertTrue($tips->shouldPauseOnPopupOpen);
+        $this->assertSame(PopupButtonLabel::CustomText, $tips->popupButton?->labelType);
+        $this->assertSame('More', $tips->popupButton->labelText);
+        $this->assertSame(['12.50%', '80%'], [$tips->popupButton->left, $tips->popupButton->top]);
         $this->assertSame(InteractionType::Text, $tips->interactions[0]->type);
         $this->assertNull($plain->color);
         $this->assertSame([], $plain->interactions);
+        $this->assertFalse($plain->isPopup);
+        $this->assertNull($plain->popupButton);
+        $this->assertNull($newLabel->popupButton?->labelType);
+        $this->assertSame('star_icon', $newLabel->popupButton?->labelTypeValue);
+        $this->assertFalse($withoutPopupFields->isPopup);
+        $this->assertNull($withoutPopupFields->popupButton);
         $this->assertSame('#00FF00', $coloredSet->color);
         $this->assertSame(['q1', 'q2'], $coloredSet->questionRefs);
         $this->assertNull($plainSet->color);
