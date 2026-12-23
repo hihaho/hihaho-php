@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.2](https://github.com/hihaho/hihaho-php/compare/v0.2.1...v0.2.2) (2026-12-23)
+
+
+### Features
+
+* **videos:** read the items and groups of a video export into objects ([#15](https://github.com/hihaho/hihaho-php/issues/15)) ([f85da99](https://github.com/hihaho/hihaho-php/commit/f85da99f8454c337b13a106fe050603e443f3a9d))
+
 ## [0.2.1](https://github.com/hihaho/hihaho-php/compare/v0.2.0...v0.2.1) (2026-12-22)
 
 
