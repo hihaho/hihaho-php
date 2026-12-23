@@ -55,7 +55,7 @@ The constructor parameters, the static factories and `toArray()` are stable. New
 
 ## Read models
 
-Every class in `Hihaho\Sdk\Data` is a read model: `final readonly`, with typed public properties and a static `fromArray(array $data)`. Each one has `raw(): array`, which returns the response as the API sent it. A server field that the SDK does not type yet is reachable through `raw()`. `Upload` also has `isComplete(): bool` and `isFailed(): bool`.
+Every class in `Hihaho\Sdk\Data` is a read model: `final readonly`, with typed public properties and a static `fromArray(array $data)`. Each one has `raw(): array`, which returns the response as the API sent it. A server field that the SDK does not type yet is reachable through `raw()`. `Upload` also has `isComplete(): bool` and `isFailed(): bool`. `VideoExport` also reads its items into objects: `typedInteractions(): list<ExportedInteraction>`, `typedQuestions(): list<ExportedQuestion>`, `typedSubtitles(): list<ExportedSubtitle>`, `typedInteractionGroups(): list<ExportedInteractionGroup>` and `typedQuestionGroups(): list<ExportedQuestionGroup>`.
 
 The constructors of the read models are internal and can change in any release. To build a read model for a test fake, call `fromArray()` with the API's response shape.
 

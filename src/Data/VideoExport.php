@@ -6,6 +6,8 @@ use Hihaho\Sdk\Support\Payload;
 
 /**
  * The interactions, questions and subtitles of a video in import format. Capped at 300 ungrouped interactions, 125 questions and 15 subtitles.
+ *
+ * The properties hold the arrays as the API sent them. The `typed…()` methods read the same items into objects.
  */
 final readonly class VideoExport
 {
@@ -44,6 +46,48 @@ final readonly class VideoExport
             adaptiveLearningSubjects: $p->array('adaptive_learning_subjects'),
             raw: $data,
         );
+    }
+
+    /**
+     * The interactions outside a group. The others are in `typedInteractionGroups()`.
+     *
+     * @return list<ExportedInteraction>
+     */
+    public function typedInteractions(): array
+    {
+        return new Payload($this->raw)->list('interactions', ExportedInteraction::fromArray(...));
+    }
+
+    /**
+     * @return list<ExportedQuestion>
+     */
+    public function typedQuestions(): array
+    {
+        return new Payload($this->raw)->list('questions', ExportedQuestion::fromArray(...));
+    }
+
+    /**
+     * @return list<ExportedSubtitle>
+     */
+    public function typedSubtitles(): array
+    {
+        return new Payload($this->raw)->list('subtitles', ExportedSubtitle::fromArray(...));
+    }
+
+    /**
+     * @return list<ExportedInteractionGroup>
+     */
+    public function typedInteractionGroups(): array
+    {
+        return new Payload($this->raw)->list('interaction_groups', ExportedInteractionGroup::fromArray(...));
+    }
+
+    /**
+     * @return list<ExportedQuestionGroup>
+     */
+    public function typedQuestionGroups(): array
+    {
+        return new Payload($this->raw)->list('question_groups', ExportedQuestionGroup::fromArray(...));
     }
 
     /**
