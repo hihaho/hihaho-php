@@ -157,8 +157,8 @@ final class InteractionInputTest extends TestCase
         yield 'scroll' => [new ScrollInteraction(...$common, endTime: 3, box: $box, backgroundColor: '#000', text: 'News', verticalText: false, textStroke: TextStroke::None, padding: $padding, fadeIn: true, fadeOut: true, tooltip: $tooltip, action: Action::none(), flyIn: true, scrollDuration: 10, scrollDirection: ScrollDirection::Rtl),
             [...self::BOX, 'style.background_color', ...self::TEXT, ...self::PAD, ...self::FADE, ...self::TOOLTIP, ...self::ACTION, ...self::LINK, 'attributes.should_fly_in', 'attributes.scroll_duration', 'attributes.scroll_direction'],
             [...self::BOX, ...self::PAD, ...self::TEXT, ...self::FADE, ...self::TOOLTIP, 'style.background_color', 'attributes.should_fly_in', 'attributes.scroll_duration', 'attributes.scroll_direction', 'action.type']];
-        yield 'sound' => [new SoundInteraction(...$common, endTime: 3, soundUrl: '/sound/no_audio_sound.mp3', enableSound: true), ['sound_url', 'should_enable_sound'],
-            ['sound_url', 'should_enable_sound']];
+        yield 'sound' => [new SoundInteraction(...$common, endTime: 3, soundUrl: '/sound/no_audio_sound.mp3', enableSound: true, soundStartOffset: 2.5), ['sound_url', 'should_enable_sound', 'sound_start_offset'],
+            ['sound_url', 'should_enable_sound', 'sound_start_offset']];
         yield 'summary' => [new SummaryInteraction(...$common, sections: [new SummarySection('Body', 'Head', 1, 2, 1)], locale: Locale::NlNL), ['summary_sections', 'locale'],
             ['summary_sections', 'locale']];
         yield 'glossary' => [new GlossaryInteraction(...$common, terms: [new GlossaryTerm('Term', 'Definition', ['term'], [['start' => 1.0, 'end' => 2.0]], 1)], locale: Locale::EnUS), ['glossary_terms', 'locale'],
