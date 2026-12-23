@@ -11,6 +11,9 @@ final readonly class ExportedInteractionGroup
 {
     /**
      * @param  string|null  $color  a hex color
+     * @param  bool  $isPopup  the player hides the group behind one button
+     * @param  bool  $shouldPauseOnPopupOpen  the video pauses when a viewer opens the group
+     * @param  ExportedPopupButton|null  $popupButton  null for a group that is not a popup
      * @param  list<ExportedInteraction>  $interactions
      * @param  array<array-key, mixed>  $raw
      */
@@ -18,6 +21,9 @@ final readonly class ExportedInteractionGroup
         public ?string $name,
         public ?string $color,
         public ?int $sortOrder,
+        public bool $isPopup,
+        public bool $shouldPauseOnPopupOpen,
+        public ?ExportedPopupButton $popupButton,
         public array $interactions,
         private array $raw,
     ) {}
@@ -28,11 +34,15 @@ final readonly class ExportedInteractionGroup
     public static function fromArray(array $data): self
     {
         $p = new Payload($data);
+        $popupButton = $p->nullableArray('popup_button');
 
         return new self(
             name: $p->nullableString('name'),
             color: $p->nullableString('color'),
             sortOrder: $p->nullableInt('sort_order'),
+            isPopup: $p->bool('is_popup'),
+            shouldPauseOnPopupOpen: $p->bool('should_pause_on_popup_open'),
+            popupButton: $popupButton === null ? null : ExportedPopupButton::fromArray($popupButton),
             interactions: $p->list('interactions', ExportedInteraction::fromArray(...)),
             raw: $data,
         );
