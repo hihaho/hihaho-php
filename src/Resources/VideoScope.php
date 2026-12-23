@@ -26,6 +26,10 @@ final readonly class VideoScope extends Resource
         return Video::fromArray($this->getData("v2/video/{$this->videoId}"));
     }
 
+    /**
+     * All or none. A status change throws `PaymentRequiredException` when a single-user account has no
+     * prepaid videos left to publish with, and `AuthorizationException` when the folder has expired.
+     */
     public function update(VideoUpdate $update): Video
     {
         return Video::fromArray($this->data($this->connector->put("v2/video/{$this->videoId}", $update->toArray())));

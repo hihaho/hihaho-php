@@ -10,6 +10,7 @@ use Hihaho\Sdk\Exceptions\AuthorizationException;
 use Hihaho\Sdk\Exceptions\HttpException;
 use Hihaho\Sdk\Exceptions\InvalidResponseException;
 use Hihaho\Sdk\Exceptions\NotFoundException;
+use Hihaho\Sdk\Exceptions\PaymentRequiredException;
 use Hihaho\Sdk\Exceptions\PreconditionFailedException;
 use Hihaho\Sdk\Exceptions\RateLimitedException;
 use Hihaho\Sdk\Exceptions\ServerException;
@@ -166,6 +167,7 @@ final class ConnectorTest extends TestCase
     {
         yield 'redirect to the flagged page' => [302, '', AuthenticationException::class];
         yield 'unauthenticated' => [401, ['message' => 'Unauthenticated.'], AuthenticationException::class];
+        yield 'payment required' => [402, ['message' => 'No prepaid videos left.'], PaymentRequiredException::class];
         yield 'forbidden' => [403, ['message' => 'No.', 'success' => false], AuthorizationException::class];
         yield 'not found with an empty body' => [404, '', NotFoundException::class];
         yield 'precondition failed' => [412, ['message' => 'Off.'], PreconditionFailedException::class];

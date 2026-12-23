@@ -91,14 +91,18 @@ final class ReadEndpointsTest extends ResourceTestCase
         $this->respond(self::paginated([[
             'created_at' => '2026-10-15T14:09:51.000000Z', 'updated_at' => '2026-10-15T14:09:51.000000Z',
             'description' => null, 'display_name' => 'Safety', 'id' => 12, 'status' => 3, 'uuid' => 'abc',
-            'video_container_id' => 7, 'video_container' => self::folderRow(),
+            'video_container_id' => 7, 'video_container' => [...self::folderRow(), 'parent_id' => 3, 'external_identifier' => 'team-1'],
         ]]));
 
         $videos = $this->hihaho->videos()->list(search: 'safety', status: VideoStatus::Published, folderId: 7)->page();
 
         $this->assertRequested('GET', 'v2/video?q=safety&status=3&video_container_id=7&page=1');
         $this->assertSame(VideoStatus::Published, $videos->items[0]->status);
-        $this->assertSame(7, $videos->items[0]->videoContainer->id);
+        $folder = $videos->items[0]->videoContainer;
+        $this->assertSame(7, $folder->id);
+        $this->assertSame(3, $folder->parentId);
+        $this->assertSame('team-1', $folder->externalIdentifier);
+        $this->assertSame('2026-10-15 14:09:51', $folder->createdAt?->format('Y-m-d H:i:s'));
     }
 
     #[Test]
@@ -123,6 +127,7 @@ final class ReadEndpointsTest extends ResourceTestCase
         $this->assertSame('b.jpg', $video->thumbnails->big);
         $this->assertNull($video->containerAllowedDomains);
         $this->assertTrue($video->effectiveShouldAllowSeeking);
+        $this->assertSame(0, $video->startTime);
     }
 
     #[Test]
@@ -218,6 +223,20 @@ final class ReadEndpointsTest extends ResourceTestCase
     }
 
     #[Test]
+    public function a_subtitle_reads_its_ai_mark(): void
+    {
+        $this->respond(['data' => [
+            ['id' => 1, 'title' => 'English', 'language' => 'en', 'type' => 'vtt', 'is_ai_generated' => true],
+            ['id' => 2, 'title' => 'Nederlands', 'language' => 'nl', 'type' => 'vtt', 'is_ai_generated' => false],
+        ]]);
+
+        $subtitles = $this->hihaho->video(12)->subtitles()->list()->page()->items;
+
+        $this->assertTrue($subtitles[0]->isAiGenerated);
+        $this->assertFalse($subtitles[1]->isAiGenerated);
+    }
+
+    #[Test]
     public function session_list_sends_the_filter_and_page_size(): void
     {
         $this->respond(self::paginated([['id' => 1, 'created_at' => '2026-10-01 10:00:00', 'video_id' => 12, 'score' => null, 'max_score' => 0,
@@ -236,9 +255,9 @@ final class ReadEndpointsTest extends ResourceTestCase
     {
         $this->respond(['data' => ['id' => 1, 'video_id' => 12, 'max_score' => 2, 'scaled_result' => 50.5, 'passed' => false,
             'last_reached_point_seconds' => 30.2, 'questions' => [['id' => 4, 'text' => 'Why?', 'question_time' => 12.5, 'max_points' => 2,
-                'scored_points' => 1, 'answer_id' => [3, 4], 'answer_text' => 'Because', 'shown_at' => '2026-10-01 10:00:00.120',
+                'scored_points' => 1, 'answer_id' => [3, 4], 'answer_text' => 'Because', 'was_ai_judged' => true, 'shown_at' => '2026-10-01 10:00:00.120',
                 'rubric_scores' => [['criterion' => 'Clear', 'score' => 0.5, 'passed' => true, 'pass_threshold' => 0.4, 'match_status' => 'matched']],
-                'retries' => [['answer_text' => 'First try', 'is_correct_answer' => false, 'rubric_scores' => null]]]]]]);
+                'retries' => [['answer_text' => 'First try', 'is_correct_answer' => false, 'was_ai_judged' => null, 'rubric_scores' => null]]]]]]);
 
         $detail = $this->hihaho->video(12)->sessions()->get(1);
         $question = $detail->questions[0];
@@ -246,6 +265,8 @@ final class ReadEndpointsTest extends ResourceTestCase
         $this->assertSame(RubricMatchStatus::Matched, $question->rubricScores[0]->matchStatus);
         $this->assertSame('First try', $question->retries[0]->answerText);
         $this->assertSame([], $question->retries[0]->rubricScores);
+        $this->assertTrue($question->wasAiJudged);
+        $this->assertNull($question->retries[0]->wasAiJudged);
         $this->assertSame([3, 4], $question->raw()['answer_id']);
         $this->assertSame('120', $question->shownAt?->format('v'));
     }
@@ -387,8 +408,8 @@ final class ReadEndpointsTest extends ResourceTestCase
     public function exported_interactions_are_read_into_objects(): void
     {
         $this->respondWithExport(['interactions' => [
-            ['ref' => 'i1', 'type' => 'text', 'title' => 'Intro', 'text' => 'Hi', 'start_time' => 1, 'end_time' => 4.5],
-            ['ref' => 'i2', 'type' => 'sound', 'title' => null, 'start_time' => 2, 'end_time' => 5, 'sound_url' => 'https://s/a.mp3'],
+            ['ref' => 'i1', 'type' => 'text', 'title' => 'Intro', 'text' => 'Hi', 'start_time' => 1, 'end_time' => 4.5, 'is_ai_generated' => true, 'style' => ['padding_left' => 0, 'padding_right' => null]],
+            ['ref' => 'i2', 'type' => 'sound', 'title' => null, 'start_time' => 2, 'end_time' => 5, 'is_ai_generated' => false, 'sound_url' => 'https://s/a.mp3', 'sound_is_ai_generated' => true],
             ['type' => 'hologram', 'start_time' => 3],
         ]]);
 
@@ -398,6 +419,11 @@ final class ReadEndpointsTest extends ResourceTestCase
         $this->assertSame('Intro', $text->title);
         $this->assertNull($text->soundUrl);
         $this->assertSame('https://s/a.mp3', $sound->soundUrl);
+        $this->assertTrue($text->isAiGenerated);
+        $this->assertSame(0, $text->paddingLeft);
+        $this->assertNull($text->paddingRight);
+        $this->assertNull($text->soundIsAiGenerated);
+        $this->assertTrue($sound->soundIsAiGenerated);
         $this->assertNull($unknown->type);
         $this->assertSame('hologram', $unknown->typeValue);
         $this->assertSame(['type' => 'hologram', 'start_time' => 3], $unknown->raw());
@@ -408,10 +434,10 @@ final class ReadEndpointsTest extends ResourceTestCase
     {
         $this->respondWithExport([
             'questions' => [
-                ['ref' => 'q1', 'type' => 'image', 'text' => 'Pick', 'active_at' => 12.5, 'points' => 2, 'sound_url' => 'https://s/q.mp3'],
-                ['ref' => 'q2', 'type' => 'essay', 'active_at' => 20, 'markup' => ['back_button' => ['action' => ['type' => null]]]],
+                ['ref' => 'q1', 'type' => 'image', 'text' => 'Pick', 'active_at' => 12.5, 'points' => 2, 'hide_from_pdf_export' => true, 'enable_answer_image_zoom' => false, 'is_ai_generated' => true, 'sound_is_ai_generated' => true, 'sound_url' => 'https://s/q.mp3'],
+                ['ref' => 'q2', 'type' => 'essay', 'active_at' => 20, 'hide_from_pdf_export' => false, 'enable_answer_image_zoom' => null, 'is_ai_generated' => false, 'sound_is_ai_generated' => false, 'markup' => ['back_button' => ['action' => ['type' => null]]]],
             ],
-            'subtitles' => [['title' => 'English', 'language' => 'en', 'content' => 'WEBVTT', 'type' => 'vtt', 'delay' => -200, 'is_rtl' => false, 'is_default' => true]],
+            'subtitles' => [['title' => 'English', 'language' => 'en', 'content' => 'WEBVTT', 'type' => 'vtt', 'delay' => -200, 'is_rtl' => false, 'is_default' => true, 'is_ai_generated' => true]],
         ]);
 
         $export = $this->hihaho->video(12)->export();
@@ -422,9 +448,16 @@ final class ReadEndpointsTest extends ResourceTestCase
         $this->assertSame(2, $image->points);
         $this->assertSame('https://s/q.mp3', $image->soundUrl);
         $this->assertNull($essay->points);
+        $this->assertTrue($image->hideFromPdfExport);
+        $this->assertFalse($image->enableAnswerImageZoom);
+        $this->assertTrue($image->isAiGenerated);
+        $this->assertTrue($image->soundIsAiGenerated);
+        $this->assertFalse($essay->hideFromPdfExport);
+        $this->assertNull($essay->enableAnswerImageZoom);
         $this->assertSame(SubtitleType::Vtt, $subtitle->type);
         $this->assertSame(-200, $subtitle->delayMs);
         $this->assertTrue($subtitle->isDefault);
+        $this->assertTrue($subtitle->isAiGenerated);
     }
 
     #[Test]

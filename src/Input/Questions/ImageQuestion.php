@@ -21,6 +21,7 @@ final readonly class ImageQuestion extends QuestionInput
         QuestionSettings $settings = new QuestionSettings(),
         public ?bool $enableAnswerImageZoom = null,
         ?string $ref = null,
+        ?bool $isAiGenerated = null,
     ) {
         if ($answers === []) {
             throw new InvalidArgumentException('This question type needs at least one answer.');
@@ -30,7 +31,7 @@ final readonly class ImageQuestion extends QuestionInput
             throw new InvalidArgumentException('A question can have at most 20 answers.');
         }
 
-        parent::__construct($activeAt, $text, $settings, $ref);
+        parent::__construct($activeAt, $text, $settings, $ref, $isAiGenerated);
     }
 
     public function type(): QuestionType

@@ -15,11 +15,13 @@ abstract readonly class InteractionInput
 {
     /**
      * @param  string|null  $ref  at most 255 characters
+     * @param  bool|null  $isAiGenerated  true marks the interaction as made by an AI; left out, it counts as made by a person
      */
     public function __construct(
         public ?string $ref = null,
         public ?AdaptiveCondition $adaptiveCondition = null,
         public ?AdaptiveCompareCondition $adaptiveCompareCondition = null,
+        public ?bool $isAiGenerated = null,
     ) {}
 
     abstract public function type(): InteractionType;
@@ -40,6 +42,7 @@ abstract readonly class InteractionInput
             'ref' => $this->ref,
             'adaptive_condition' => $this->adaptiveCondition?->toArray(),
             'adaptive_compare_condition' => $this->adaptiveCompareCondition?->toArray(),
+            'is_ai_generated' => $this->isAiGenerated,
         ];
     }
 }

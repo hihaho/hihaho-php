@@ -7,6 +7,7 @@ use Hihaho\Sdk\Exceptions\AuthenticationException;
 use Hihaho\Sdk\Exceptions\AuthorizationException;
 use Hihaho\Sdk\Exceptions\HttpException;
 use Hihaho\Sdk\Exceptions\NotFoundException;
+use Hihaho\Sdk\Exceptions\PaymentRequiredException;
 use Hihaho\Sdk\Exceptions\PreconditionFailedException;
 use Hihaho\Sdk\Exceptions\RateLimitedException;
 use Hihaho\Sdk\Exceptions\ServerException;
@@ -27,6 +28,7 @@ final class ErrorMapper
     {
         return match (true) {
             $status >= 300 && $status < 400, $status === 401 => new AuthenticationException($status, $body, $headers),
+            $status === 402 => new PaymentRequiredException($status, $body, $headers),
             $status === 403 => new AuthorizationException($status, $body, $headers),
             $status === 404 => new NotFoundException($status, $body, $headers),
             $status === 412 => new PreconditionFailedException($status, $body, $headers),

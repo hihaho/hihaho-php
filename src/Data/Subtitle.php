@@ -7,7 +7,7 @@ use Hihaho\Sdk\Enums\SubtitleType;
 use Hihaho\Sdk\Support\Payload;
 
 /**
- * `source` is a translated label, not a code.
+ * `source` is a translated label, not a code. Read `isAiGenerated` to see whether an AI made the track.
  */
 final readonly class Subtitle
 {
@@ -25,6 +25,7 @@ final readonly class Subtitle
         public ?SubtitleType $type,
         public int $delayMs,
         public bool $isRtl,
+        public bool $isAiGenerated,
         public ?string $source,
         public ?string $sourceReference,
         public ?DateTimeImmutable $createdAt,
@@ -48,6 +49,7 @@ final readonly class Subtitle
             type: $p->enum('type', SubtitleType::class),
             delayMs: $p->int('delay_ms'),
             isRtl: $p->bool('is_rtl'),
+            isAiGenerated: $p->bool('is_ai_generated'),
             source: $p->nullableString('source'),
             sourceReference: $p->nullableString('source_reference'),
             createdAt: $p->date('created_at'),

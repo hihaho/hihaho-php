@@ -13,6 +13,7 @@ final readonly class ExportedQuestion
 {
     /**
      * @param  int|string|null  $typeValue  raw value; `$type` is null when the SDK does not know it yet
+     * @param  bool|null  $enableAnswerImageZoom  null for a type other than image
      * @param  array<array-key, mixed>  $raw
      */
     public function __construct(
@@ -22,7 +23,11 @@ final readonly class ExportedQuestion
         public ?string $text,
         public float $activeAt,
         public ?int $points,
+        public bool $hideFromPdfExport,
+        public ?bool $enableAnswerImageZoom,
+        public bool $isAiGenerated,
         public ?string $soundUrl,
+        public bool $soundIsAiGenerated,
         private array $raw,
     ) {}
 
@@ -40,7 +45,11 @@ final readonly class ExportedQuestion
             text: $p->nullableString('text'),
             activeAt: $p->float('active_at'),
             points: $p->nullableInt('points'),
+            hideFromPdfExport: $p->bool('hide_from_pdf_export'),
+            enableAnswerImageZoom: $p->nullableBool('enable_answer_image_zoom'),
+            isAiGenerated: $p->bool('is_ai_generated'),
             soundUrl: $p->nullableString('sound_url'),
+            soundIsAiGenerated: $p->bool('sound_is_ai_generated'),
             raw: $data,
         );
     }

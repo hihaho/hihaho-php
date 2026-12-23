@@ -48,7 +48,7 @@ final class QuestionInputTest extends TestCase
         'layout', 'points', 'feedback_title_type', 'feedback_title_custom_text', 'should_fade_in', 'should_play_sound',
         'should_retry_question_on_incorrect_answer', 'should_submit_instantly', 'should_show_feedback_only_on_score_screen',
         'should_shuffle_answers', 'sound_url', 'submit_label', 'subtitle_text', 'additional_information',
-        'should_show_feedback_when_answered', 'action', 'markup', 'evaluation_rubrics', 'ai_context_documents', 'ref', 'difficulty',
+        'should_show_feedback_when_answered', 'action', 'markup', 'evaluation_rubrics', 'ai_context_documents', 'ref', 'difficulty', 'is_ai_generated',
     ];
 
     private const array MARKUP = [
@@ -173,9 +173,12 @@ final class QuestionInputTest extends TestCase
      */
     #[Test]
     #[DataProvider('refProvider')]
-    public function every_question_type_sends_its_ref(Closure $make): void
+    public function every_question_type_sends_its_ref_and_ai_mark(Closure $make): void
     {
-        $this->assertSame('mine', $make('mine')->toArray()['ref']);
+        $body = $make('mine')->toArray();
+
+        $this->assertSame('mine', $body['ref']);
+        $this->assertTrue($body['is_ai_generated']);
     }
 
     /**
@@ -183,13 +186,13 @@ final class QuestionInputTest extends TestCase
      */
     public static function refProvider(): iterable
     {
-        yield 'essay' => [fn (string $ref): QuestionInput => new EssayQuestion(1, ref: $ref)];
-        yield 'rating' => [fn (string $ref): QuestionInput => new RatingQuestion(1, ref: $ref)];
-        yield 'multiple choice' => [fn (string $ref): QuestionInput => new MultipleChoiceQuestion(1, answers: [Answer::correct('A')], ref: $ref)];
-        yield 'multiple response' => [fn (string $ref): QuestionInput => new MultipleResponseQuestion(1, answers: [Answer::correct('A')], ref: $ref)];
-        yield 'image' => [fn (string $ref): QuestionInput => new ImageQuestion(1, answers: [Answer::correct('A')], ref: $ref)];
-        yield 'open' => [fn (string $ref): QuestionInput => new OpenQuestion(1, ref: $ref)];
-        yield 'vacancy' => [fn (string $ref): QuestionInput => new VacancyQuestion(1, 'jobs@hihaho.com', ref: $ref)];
+        yield 'essay' => [fn (string $ref): QuestionInput => new EssayQuestion(1, ref: $ref, isAiGenerated: true)];
+        yield 'rating' => [fn (string $ref): QuestionInput => new RatingQuestion(1, ref: $ref, isAiGenerated: true)];
+        yield 'multiple choice' => [fn (string $ref): QuestionInput => new MultipleChoiceQuestion(1, answers: [Answer::correct('A')], ref: $ref, isAiGenerated: true)];
+        yield 'multiple response' => [fn (string $ref): QuestionInput => new MultipleResponseQuestion(1, answers: [Answer::correct('A')], ref: $ref, isAiGenerated: true)];
+        yield 'image' => [fn (string $ref): QuestionInput => new ImageQuestion(1, answers: [Answer::correct('A')], ref: $ref, isAiGenerated: true)];
+        yield 'open' => [fn (string $ref): QuestionInput => new OpenQuestion(1, ref: $ref, isAiGenerated: true)];
+        yield 'vacancy' => [fn (string $ref): QuestionInput => new VacancyQuestion(1, 'jobs@hihaho.com', ref: $ref, isAiGenerated: true)];
     }
 
     #[Test]

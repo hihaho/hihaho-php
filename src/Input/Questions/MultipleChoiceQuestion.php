@@ -19,6 +19,7 @@ final readonly class MultipleChoiceQuestion extends QuestionInput
         ?string $text = null,
         QuestionSettings $settings = new QuestionSettings(),
         ?string $ref = null,
+        ?bool $isAiGenerated = null,
     ) {
         if ($answers === []) {
             throw new InvalidArgumentException('This question type needs at least one answer.');
@@ -28,7 +29,7 @@ final readonly class MultipleChoiceQuestion extends QuestionInput
             throw new InvalidArgumentException('A question can have at most 20 answers.');
         }
 
-        parent::__construct($activeAt, $text, $settings, $ref);
+        parent::__construct($activeAt, $text, $settings, $ref, $isAiGenerated);
     }
 
     public function type(): QuestionType
