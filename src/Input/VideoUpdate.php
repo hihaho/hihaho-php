@@ -61,6 +61,15 @@ final class VideoUpdate
         return $this->with('should_allow_seeking', $allowSeeking);
     }
 
+    /**
+     * Shows the chapters on the progress bar of the player. Null makes the video follow its
+     * folder's setting. The API answers 422 for a livestream, for null too.
+     */
+    public function showChapterItemsOnTimeline(?bool $show): self
+    {
+        return $this->with('shows_chapter_items_on_timeline', $show);
+    }
+
     public function addAllowedDomain(string $domain): self
     {
         return $this->with('add_allowed_domain', $domain);
@@ -72,7 +81,8 @@ final class VideoUpdate
     }
 
     /**
-     * Replaces all tags of the video. At most 10, each at most 128 characters.
+     * Replaces all tags of the video. At most 10, each at most 128 characters. The API answers 422
+     * on `tags.N` for a tag without visible text, for example `<b></b>`, and changes no tags.
      *
      * @param  list<string>  $tags
      */

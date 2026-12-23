@@ -78,6 +78,20 @@ $copy = $hihaho->video(123)->createTranslatedCopy(Locale::DeDE);
 $copy = $hihaho->video(123)->createTranslatedCopy(Locale::DeDE, questionIds: [5, 6], interactionIds: [4]);
 ```
 
+An export holds the interactions, questions, subtitles and groups of a video. The `typed…()` methods read them into objects; the properties, such as `$export->questions`, keep the arrays from the API:
+
+```php
+$export = $hihaho->video(123)->export();
+
+foreach ($export->typedInteractionGroups() as $group) {
+    echo $group->name . ($group->isPopup ? ' opens with a button' : '');
+}
+
+foreach ($export->typedQuestions() as $question) {
+    echo $question->text . ($question->isAiGenerated ? ' (made by AI)' : '');
+}
+```
+
 ## Folders
 
 ```php
@@ -281,6 +295,8 @@ $hihaho->video(123)->interactions()->createMany([
     new TextInteraction(startTime: 5, endTime: 10, text: 'Skip to the summary', action: Action::jumpToChapterRef('summary')),
 ]);
 ```
+
+Set `isAiGenerated: true` on an interaction, a question or a subtitle track that an AI made. Without it, hihaho stores the item as made by a person.
 
 Every interaction type also takes an `AdaptiveCondition` or an `AdaptiveCompareCondition`, which act on the viewer's score per adaptive subject. Make the subjects in the studio first: the API answers 422 when adaptive testing is off for the video, or when the video has no subject at the given position.
 

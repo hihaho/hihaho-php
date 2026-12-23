@@ -6,6 +6,7 @@ use Hihaho\Sdk\Enums\InteractionType;
 use Hihaho\Sdk\Enums\ScrollDirection;
 use Hihaho\Sdk\Enums\TextStroke;
 use Hihaho\Sdk\Input\Fields;
+use InvalidArgumentException;
 
 /**
  * Scrolling text.
@@ -33,8 +34,13 @@ final readonly class ScrollInteraction extends InteractionInput
         ?string $ref = null,
         ?AdaptiveCondition $adaptiveCondition = null,
         ?AdaptiveCompareCondition $adaptiveCompareCondition = null,
+        ?bool $isAiGenerated = null,
     ) {
-        parent::__construct($ref, $adaptiveCondition, $adaptiveCompareCondition);
+        if ($padding?->left !== null || $padding?->right !== null) {
+            throw new InvalidArgumentException('A scroll interaction has no left or right padding. Set only the top and bottom.');
+        }
+
+        parent::__construct($ref, $adaptiveCondition, $adaptiveCompareCondition, $isAiGenerated);
     }
 
     public function type(): InteractionType

@@ -16,12 +16,14 @@ abstract readonly class QuestionInput
 {
     /**
      * @param  string|null  $ref  at most 255 characters
+     * @param  bool|null  $isAiGenerated  true marks the question as made by an AI; left out, it counts as made by a person
      */
     public function __construct(
         public float $activeAt,
         public ?string $text = null,
         public QuestionSettings $settings = new QuestionSettings(),
         public ?string $ref = null,
+        public ?bool $isAiGenerated = null,
     ) {}
 
     abstract public function type(): QuestionType;
@@ -32,7 +34,7 @@ abstract readonly class QuestionInput
     public function toArray(): array
     {
         return Fields::build(
-            ['type' => $this->type()->value, 'active_at' => $this->activeAt, 'text' => $this->text, 'ref' => $this->ref],
+            ['type' => $this->type()->value, 'active_at' => $this->activeAt, 'text' => $this->text, 'ref' => $this->ref, 'is_ai_generated' => $this->isAiGenerated],
             [$this->settings->toArray(), $this->typeFields()],
         );
     }

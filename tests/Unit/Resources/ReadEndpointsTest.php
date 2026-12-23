@@ -13,8 +13,10 @@ use Hihaho\Sdk\Enums\GroupByPeriod;
 use Hihaho\Sdk\Enums\InteractionType;
 use Hihaho\Sdk\Enums\Locale;
 use Hihaho\Sdk\Enums\PerPage;
+use Hihaho\Sdk\Enums\PopupButtonLabel;
 use Hihaho\Sdk\Enums\QuestionType;
 use Hihaho\Sdk\Enums\RubricMatchStatus;
+use Hihaho\Sdk\Enums\SubtitleType;
 use Hihaho\Sdk\Enums\UploadVideoStatus;
 use Hihaho\Sdk\Enums\VideoStatus;
 use Hihaho\Sdk\Exceptions\InvalidResponseException;
@@ -90,14 +92,18 @@ final class ReadEndpointsTest extends ResourceTestCase
         $this->respond(self::paginated([[
             'created_at' => '2026-10-15T14:09:51.000000Z', 'updated_at' => '2026-10-15T14:09:51.000000Z',
             'description' => null, 'display_name' => 'Safety', 'id' => 12, 'status' => 3, 'uuid' => 'abc',
-            'video_container_id' => 7, 'video_container' => self::folderRow(),
+            'video_container_id' => 7, 'video_container' => [...self::folderRow(), 'parent_id' => 3, 'external_identifier' => 'team-1'],
         ]]));
 
         $videos = $this->hihaho->videos()->list(search: 'safety', status: VideoStatus::Published, folderId: 7)->page();
 
         $this->assertRequested('GET', 'v2/video?q=safety&status=3&video_container_id=7&page=1');
         $this->assertSame(VideoStatus::Published, $videos->items[0]->status);
-        $this->assertSame(7, $videos->items[0]->videoContainer->id);
+        $folder = $videos->items[0]->videoContainer;
+        $this->assertSame(7, $folder->id);
+        $this->assertSame(3, $folder->parentId);
+        $this->assertSame('team-1', $folder->externalIdentifier);
+        $this->assertSame('2026-10-15 14:09:51', $folder->createdAt?->format('Y-m-d H:i:s'));
     }
 
     #[Test]
@@ -109,7 +115,8 @@ final class ReadEndpointsTest extends ResourceTestCase
             'thumbnails' => ['big' => 'b.jpg', 'small' => 's.jpg'], 'uuid' => 'abc', 'video_container_id' => 7,
             'video_container' => self::folderRow(), 'start_time' => 0, 'locale' => 'nl_NL', 'end_time' => 60000,
             'duration' => 60000, 'tags' => ['a', 'b'], 'updated_at' => '2026-10-15 14:09:51', 'should_allow_seeking' => null,
-            'effective_should_allow_seeking' => true, 'enable_embedding' => 'my_websites', 'allowed_domains' => ['hihaho.com'],
+            'effective_should_allow_seeking' => true, 'shows_chapter_items_on_timeline' => null,
+            'effective_shows_chapter_items_on_timeline' => true, 'enable_embedding' => 'my_websites', 'allowed_domains' => ['hihaho.com'],
             'container_allowed_domains' => null, 'effective_allowed_domains' => ['hihaho.com'],
         ]]);
 
@@ -122,6 +129,9 @@ final class ReadEndpointsTest extends ResourceTestCase
         $this->assertSame('b.jpg', $video->thumbnails->big);
         $this->assertNull($video->containerAllowedDomains);
         $this->assertTrue($video->effectiveShouldAllowSeeking);
+        $this->assertSame(0, $video->startTime);
+        $this->assertNull($video->showsChapterItemsOnTimeline);
+        $this->assertTrue($video->effectiveShowsChapterItemsOnTimeline);
     }
 
     #[Test]
@@ -217,6 +227,34 @@ final class ReadEndpointsTest extends ResourceTestCase
     }
 
     #[Test]
+    public function a_sound_interaction_reads_where_its_sound_starts(): void
+    {
+        $this->respond(['data' => [
+            ['id' => 5, 'type' => 'sound', 'sound' => 'https://s/a.mp3', 'sound_start_offset' => 2.75],
+            ['id' => 6, 'type' => 'text', 'sound_start_offset' => 0],
+        ]]);
+
+        $interactions = $this->hihaho->video(12)->interactions()->list()->page()->items;
+
+        $this->assertEqualsWithDelta(2.75, $interactions[0]->soundStartOffset, PHP_FLOAT_EPSILON);
+        $this->assertEqualsWithDelta(0.0, $interactions[1]->soundStartOffset, PHP_FLOAT_EPSILON);
+    }
+
+    #[Test]
+    public function a_subtitle_reads_its_ai_mark(): void
+    {
+        $this->respond(['data' => [
+            ['id' => 1, 'title' => 'English', 'language' => 'en', 'type' => 'vtt', 'is_ai_generated' => true],
+            ['id' => 2, 'title' => 'Nederlands', 'language' => 'nl', 'type' => 'vtt', 'is_ai_generated' => false],
+        ]]);
+
+        $subtitles = $this->hihaho->video(12)->subtitles()->list()->page()->items;
+
+        $this->assertTrue($subtitles[0]->isAiGenerated);
+        $this->assertFalse($subtitles[1]->isAiGenerated);
+    }
+
+    #[Test]
     public function session_list_sends_the_filter_and_page_size(): void
     {
         $this->respond(self::paginated([['id' => 1, 'created_at' => '2026-10-01 10:00:00', 'video_id' => 12, 'score' => null, 'max_score' => 0,
@@ -235,9 +273,9 @@ final class ReadEndpointsTest extends ResourceTestCase
     {
         $this->respond(['data' => ['id' => 1, 'video_id' => 12, 'max_score' => 2, 'scaled_result' => 50.5, 'passed' => false,
             'last_reached_point_seconds' => 30.2, 'questions' => [['id' => 4, 'text' => 'Why?', 'question_time' => 12.5, 'max_points' => 2,
-                'scored_points' => 1, 'answer_id' => [3, 4], 'answer_text' => 'Because', 'shown_at' => '2026-10-01 10:00:00.120',
+                'scored_points' => 1, 'answer_id' => [3, 4], 'answer_text' => 'Because', 'was_ai_judged' => true, 'shown_at' => '2026-10-01 10:00:00.120',
                 'rubric_scores' => [['criterion' => 'Clear', 'score' => 0.5, 'passed' => true, 'pass_threshold' => 0.4, 'match_status' => 'matched']],
-                'retries' => [['answer_text' => 'First try', 'is_correct_answer' => false, 'rubric_scores' => null]]]]]]);
+                'retries' => [['answer_text' => 'First try', 'is_correct_answer' => false, 'was_ai_judged' => null, 'rubric_scores' => null]]]]]]);
 
         $detail = $this->hihaho->video(12)->sessions()->get(1);
         $question = $detail->questions[0];
@@ -245,6 +283,8 @@ final class ReadEndpointsTest extends ResourceTestCase
         $this->assertSame(RubricMatchStatus::Matched, $question->rubricScores[0]->matchStatus);
         $this->assertSame('First try', $question->retries[0]->answerText);
         $this->assertSame([], $question->retries[0]->rubricScores);
+        $this->assertTrue($question->wasAiJudged);
+        $this->assertNull($question->retries[0]->wasAiJudged);
         $this->assertSame([3, 4], $question->raw()['answer_id']);
         $this->assertSame('120', $question->shownAt?->format('v'));
     }
@@ -319,7 +359,7 @@ final class ReadEndpointsTest extends ResourceTestCase
     #[Test]
     public function views_by_user_agent_keep_the_unknown_bucket(): void
     {
-        $this->respond(['data' => ['unknown' => null, 'Mozilla/5.0' => 7]]);
+        $this->respond(['data' => ['unknown' => 0, 'Mozilla/5.0' => 7]]);
 
         $this->assertSame(['unknown' => 0, 'Mozilla/5.0' => 7], $this->hihaho->video(12)->statistics()->viewsByUserAgent());
     }
@@ -380,6 +420,105 @@ final class ReadEndpointsTest extends ResourceTestCase
 
         $this->assertSame([['type' => 'text', 'start_time' => 1]], $export->interactions);
         $this->assertSame([], $export->adaptiveLearningSubjects);
+    }
+
+    #[Test]
+    public function exported_interactions_are_read_into_objects(): void
+    {
+        $this->respondWithExport(['interactions' => [
+            ['ref' => 'i1', 'type' => 'text', 'title' => 'Intro', 'text' => 'Hi', 'start_time' => 1, 'end_time' => 4.5, 'is_ai_generated' => true, 'style' => ['padding_left' => 0, 'padding_right' => null]],
+            ['ref' => 'i2', 'type' => 'sound', 'title' => null, 'start_time' => 2, 'end_time' => 5, 'is_ai_generated' => false, 'sound_url' => 'https://s/a.mp3', 'sound_is_ai_generated' => true, 'sound_start_offset' => 1.25],
+            ['type' => 'hologram', 'start_time' => 3],
+        ]]);
+
+        [$text, $sound, $unknown] = $this->hihaho->video(12)->export()->typedInteractions();
+
+        $this->assertSame(InteractionType::Text, $text->type);
+        $this->assertSame('Intro', $text->title);
+        $this->assertTrue($text->isAiGenerated);
+        $this->assertSame(0, $text->paddingLeft);
+        $this->assertNull($text->paddingRight);
+        $this->assertNull($text->soundIsAiGenerated);
+        $this->assertNull($text->soundStartOffset);
+        $this->assertTrue($sound->soundIsAiGenerated);
+        $this->assertEqualsWithDelta(1.25, $sound->soundStartOffset, PHP_FLOAT_EPSILON);
+        $this->assertNull($unknown->type);
+        $this->assertSame('hologram', $unknown->typeValue);
+        $this->assertSame(['type' => 'hologram', 'start_time' => 3], $unknown->raw());
+    }
+
+    #[Test]
+    public function exported_questions_and_subtitles_are_read_into_objects(): void
+    {
+        $this->respondWithExport([
+            'questions' => [
+                ['ref' => 'q1', 'type' => 'image', 'text' => 'Pick', 'active_at' => 12.5, 'points' => 2, 'hide_from_pdf_export' => true, 'enable_answer_image_zoom' => false, 'is_ai_generated' => true, 'sound_is_ai_generated' => true, 'sound_url' => 'https://s/q.mp3'],
+                ['ref' => 'q2', 'type' => 'essay', 'active_at' => 20, 'hide_from_pdf_export' => false, 'enable_answer_image_zoom' => null, 'is_ai_generated' => false, 'sound_is_ai_generated' => false, 'markup' => ['back_button' => ['action' => ['type' => null]]]],
+            ],
+            'subtitles' => [['title' => 'English', 'language' => 'en', 'content' => 'WEBVTT', 'type' => 'vtt', 'delay' => -200, 'is_rtl' => false, 'is_default' => true, 'is_ai_generated' => true]],
+        ]);
+
+        $export = $this->hihaho->video(12)->export();
+        [$image, $essay] = $export->typedQuestions();
+        [$subtitle] = $export->typedSubtitles();
+
+        $this->assertSame(QuestionType::Image, $image->type);
+        $this->assertTrue($image->hideFromPdfExport);
+        $this->assertFalse($image->enableAnswerImageZoom);
+        $this->assertTrue($image->isAiGenerated);
+        $this->assertTrue($image->soundIsAiGenerated);
+        $this->assertFalse($essay->hideFromPdfExport);
+        $this->assertNull($essay->enableAnswerImageZoom);
+        $this->assertSame(SubtitleType::Vtt, $subtitle->type);
+        $this->assertSame(-200, $subtitle->delayMs);
+        $this->assertTrue($subtitle->isDefault);
+        $this->assertTrue($subtitle->isAiGenerated);
+    }
+
+    #[Test]
+    public function exported_groups_are_read_into_objects(): void
+    {
+        $this->respondWithExport([
+            'interaction_groups' => [
+                ['name' => 'Tips', 'color' => '#FF0000', 'sort_order' => 1, 'is_popup' => true, 'should_pause_on_popup_open' => true,
+                    'popup_button' => ['labelType' => 'custom_text', 'labelText' => 'More', 'left' => '12.50%', 'top' => '80%'], 'interactions' => [['type' => 'text', 'start_time' => 1]]],
+                ['name' => 'Plain', 'color' => null, 'sort_order' => 2, 'is_popup' => false, 'should_pause_on_popup_open' => false, 'popup_button' => null, 'interactions' => []],
+                ['name' => 'New label', 'is_popup' => true, 'popup_button' => ['labelType' => 'star_icon']],
+                ['name' => 'Without popup fields', 'interactions' => []],
+            ],
+            'question_groups' => [
+                ['ref' => 'g1', 'name' => 'Quiz', 'time' => 30, 'sort_order' => 1, 'show_overview' => true, 'color' => '#00FF00', 'question_refs' => ['q1', 'q2']],
+                ['ref' => 'g2', 'name' => null, 'time' => 60.5, 'sort_order' => 2, 'show_overview' => false, 'color' => null, 'question_refs' => []],
+            ],
+        ]);
+
+        $export = $this->hihaho->video(12)->export();
+        [$popup, $plain, $newLabel, $withoutPopupFields] = $export->typedInteractionGroups();
+        [$coloredSet, $plainSet] = $export->typedQuestionGroups();
+
+        $this->assertTrue($popup->isPopup);
+        $this->assertTrue($popup->shouldPauseOnPopupOpen);
+        $this->assertSame(PopupButtonLabel::CustomText, $popup->popupButton?->labelType);
+        $this->assertSame('More', $popup->popupButton->labelText);
+        $this->assertSame(['12.50%', '80%'], [$popup->popupButton->left, $popup->popupButton->top]);
+        $this->assertSame(InteractionType::Text, $popup->interactions[0]->type);
+        $this->assertFalse($plain->isPopup);
+        $this->assertNull($plain->popupButton);
+        $this->assertNull($newLabel->popupButton?->labelType);
+        $this->assertSame('star_icon', $newLabel->popupButton?->labelTypeValue);
+        $this->assertFalse($withoutPopupFields->isPopup);
+        $this->assertNull($withoutPopupFields->popupButton);
+        $this->assertSame('#00FF00', $coloredSet->color);
+        $this->assertSame(['q1', 'q2'], $coloredSet->questionRefs);
+        $this->assertNull($plainSet->color);
+    }
+
+    /**
+     * @param  array<string, list<array<string, mixed>>>  $parts
+     */
+    private function respondWithExport(array $parts): void
+    {
+        $this->respond(['data' => ['interactions' => [], 'questions' => [], 'subtitles' => [], 'interaction_groups' => [], 'question_groups' => [], ...$parts]]);
     }
 
     /**

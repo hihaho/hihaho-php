@@ -12,6 +12,10 @@ use InvalidArgumentException;
  */
 final readonly class SubtitleInput
 {
+    /**
+     * @param  bool|null  $isAiGenerated  true marks the track as made by an AI. Only Enterprise users can edit or
+     *                                    download the content of such a track.
+     */
     public function __construct(
         public string $title,
         public string $language,
@@ -25,6 +29,7 @@ final readonly class SubtitleInput
         public ?bool $hasEnabledInVideoButton = null,
         public ?bool $isEnabledOnStart = null,
         public ?bool $shouldShowButton = null,
+        public ?bool $isAiGenerated = null,
     ) {}
 
     /**
@@ -43,6 +48,7 @@ final readonly class SubtitleInput
         ?bool $hasEnabledInVideoButton = null,
         ?bool $isEnabledOnStart = null,
         ?bool $shouldShowButton = null,
+        ?bool $isAiGenerated = null,
     ): self {
         $content = is_file($path) ? file_get_contents($path) : false;
 
@@ -53,7 +59,7 @@ final readonly class SubtitleInput
         $type ??= SubtitleType::tryFrom(strtolower(pathinfo($path, PATHINFO_EXTENSION)))
             ?? throw new InvalidArgumentException("Cannot tell the subtitle type of {$path}. Pass a type, or use a .vtt or .srt file.");
 
-        return new self($title, $language, $content, $type, $delayMs, $isRtl, $isDefault, $buttonPosition, $buttonTitle, $hasEnabledInVideoButton, $isEnabledOnStart, $shouldShowButton);
+        return new self($title, $language, $content, $type, $delayMs, $isRtl, $isDefault, $buttonPosition, $buttonTitle, $hasEnabledInVideoButton, $isEnabledOnStart, $shouldShowButton, $isAiGenerated);
     }
 
     /**
@@ -69,6 +75,7 @@ final readonly class SubtitleInput
             'delay' => $this->delayMs,
             'is_rtl' => $this->isRtl,
             'is_default' => $this->isDefault,
+            'is_ai_generated' => $this->isAiGenerated,
         ];
 
         if ($this->isDefault) {

@@ -35,7 +35,8 @@ final readonly class Thumbnails extends Resource
     }
 
     /**
-     * The platform saves it in the background.
+     * The platform saves it in the background. Throws `NotFoundException` when the thumbnail is not in
+     * the `list()` of this video.
      */
     public function activate(string $thumbnailId): void
     {

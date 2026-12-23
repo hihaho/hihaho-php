@@ -43,19 +43,19 @@ Get a resource through its `Hihaho` accessor, or through `video($videoId)` for t
 
 ## Request and input classes
 
-- `Hihaho\Sdk\Input`: `VideoUpdate` (`make()`, then `displayName()`, `authorNotes()`, `status()`, `embedding()`, `locale()`, `allowSeeking()`, `addAllowedDomain()`, `removeAllowedDomain()` and `syncTags()`), `StatisticsFilter`, `SubtitleInput` (with `fromFile()`), `AiTaskOptions`.
+- `Hihaho\Sdk\Input`: `VideoUpdate` (`make()`, then `displayName()`, `authorNotes()`, `status()`, `embedding()`, `locale()`, `allowSeeking()`, `showChapterItemsOnTimeline()`, `addAllowedDomain()`, `removeAllowedDomain()` and `syncTags()`), `StatisticsFilter`, `SubtitleInput` (with `fromFile()`), `AiTaskOptions`.
 - `Hihaho\Sdk\Input\Interactions`: `InteractionInput` and one class per interaction type, plus the value objects `Action`, `AdaptiveAction`, `AdaptiveCompareCondition`, `AdaptiveCompareTarget`, `AdaptiveCondition`, `AdaptiveTieOutcome`, `Border`, `Box`, `Chapter`, `GlossaryTerm`, `MenuOptions`, `Padding`, `Popup`, `SummarySection`, `Tooltip`.
 - `Hihaho\Sdk\Input\Questions`: `QuestionInput` and one class per question type, plus `Answer` (with `correct()` and `wrong()`), `AnswerAction`, `EvaluationRubric`, `FeedbackTitle`, `Markup`, `MarkupButton`, `QuestionActions`, `QuestionSettings`.
 
 The constructor parameters, the static factories and `toArray()` are stable. New constructor parameters are optional and appended last, so a positional call keeps working.
 
-`MarkupButton` throws `InvalidArgumentException` for an enabled button whose action only continues playing or repeats the question, because the API saves such a button switched off.
+`MarkupButton` throws `InvalidArgumentException` for an enabled button whose action only continues playing or repeats the question, because the API saves such a button switched off. `ScrollInteraction` throws it for a `Padding` with a left or right value, because the API drops those for scrolling text.
 
 `InteractionInput` and `QuestionInput` are abstract only to share code. They are sealed by intent: do not subclass them, because the API accepts only the types that the SDK ships.
 
 ## Read models
 
-Every class in `Hihaho\Sdk\Data` is a read model: `final readonly`, with typed public properties and a static `fromArray(array $data)`. Each one has `raw(): array`, which returns the response as the API sent it. A server field that the SDK does not type yet is reachable through `raw()`. `Upload` also has `isComplete(): bool` and `isFailed(): bool`.
+Every class in `Hihaho\Sdk\Data` is a read model: `final readonly`, with typed public properties and a static `fromArray(array $data)`. Each one has `raw(): array`, which returns the response as the API sent it. A server field that the SDK does not type yet is reachable through `raw()`. `Upload` also has `isComplete(): bool` and `isFailed(): bool`. `VideoExport` also reads its items into objects: `typedInteractions(): list<ExportedInteraction>`, `typedQuestions(): list<ExportedQuestion>`, `typedSubtitles(): list<ExportedSubtitle>`, `typedInteractionGroups(): list<ExportedInteractionGroup>` and `typedQuestionGroups(): list<ExportedQuestionGroup>`.
 
 The constructors of the read models are internal and can change in any release. To build a read model for a test fake, call `fromArray()` with the API's response shape.
 
@@ -70,6 +70,7 @@ All in `Hihaho\Sdk\Exceptions`:
 - `HihahoException` (abstract, extends `RuntimeException`)
   - `HttpException` (abstract): `status(): int`, `body(): array` (the decoded JSON body, empty when the body is not JSON) and `headers(): array<string, list<string>>`. The constructor is `new XException(int $status, array $body = [], array $headers = [], ?string $message = null)`; use it to throw an exception from a test fake.
     - `AuthenticationException` (401, or a redirect)
+    - `PaymentRequiredException` (402)
     - `AuthorizationException` (403)
     - `NotFoundException` (404)
     - `ValidationException` (422): `errors(): array<string, list<string>>`

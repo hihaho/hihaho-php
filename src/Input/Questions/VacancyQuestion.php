@@ -21,8 +21,9 @@ final readonly class VacancyQuestion extends QuestionInput
         public ?bool $allowFileUpload = null,
         QuestionSettings $settings = new QuestionSettings(),
         ?string $ref = null,
+        ?bool $isAiGenerated = null,
     ) {
-        parent::__construct($activeAt, $text, $settings, $ref);
+        parent::__construct($activeAt, $text, $settings, $ref, $isAiGenerated);
     }
 
     public function type(): QuestionType
