@@ -15,6 +15,7 @@ use Hihaho\Sdk\Enums\VideoPlatform;
 use Hihaho\Sdk\Enums\VideoStatus;
 use Hihaho\Sdk\Exceptions\AiTaskRefusedException;
 use Hihaho\Sdk\Exceptions\InvalidResponseException;
+use Hihaho\Sdk\Exceptions\PaymentRequiredException;
 use Hihaho\Sdk\Exceptions\ValidationException;
 use Hihaho\Sdk\Hihaho;
 use Hihaho\Sdk\Input\AiTaskOptions;
@@ -59,6 +60,33 @@ final class WriteEndpointsTest extends ResourceTestCase
             'locale' => 'nl_NL',
             'tags' => [],
         ]);
+    }
+
+    #[Test]
+    public function publishing_without_prepaid_videos_throws_the_reason(): void
+    {
+        $this->respond(['message' => 'You used all your prepaid videos.'], 402);
+
+        $this->expectException(PaymentRequiredException::class);
+        $this->expectExceptionMessage('You used all your prepaid videos.');
+
+        $this->hihaho->video(12)->update(VideoUpdate::make()->status(SettableVideoStatus::Published));
+    }
+
+    #[Test]
+    public function a_tag_without_visible_text_is_named_in_the_validation_errors(): void
+    {
+        $this->respond(['message' => 'Invalid.', 'errors' => ['tags.1' => ['The tag needs text.']]], 422);
+
+        $errors = [];
+
+        try {
+            $this->hihaho->video(12)->update(VideoUpdate::make()->syncTags(['safety', '<b></b>']));
+        } catch (ValidationException $validationException) {
+            $errors = $validationException->errors();
+        }
+
+        $this->assertSame(['tags.1' => ['The tag needs text.']], $errors);
     }
 
     #[Test]
@@ -347,10 +375,10 @@ final class WriteEndpointsTest extends ResourceTestCase
     {
         $this->respond('', 204);
 
-        $this->hihaho->video(12)->subtitles()->createMany([new SubtitleInput('English', 'en', "1\n00:00:01,000 --> 00:00:02,000\nHi", SubtitleType::Srt, isDefault: true, buttonPosition: CornerPosition::TopLeft), new SubtitleInput('Dutch', 'nl', 'WEBVTT', buttonPosition: CornerPosition::TopLeft)]);
+        $this->hihaho->video(12)->subtitles()->createMany([new SubtitleInput('English', 'en', "1\n00:00:01,000 --> 00:00:02,000\nHi", SubtitleType::Srt, isDefault: true, buttonPosition: CornerPosition::TopLeft, isAiGenerated: true), new SubtitleInput('Dutch', 'nl', 'WEBVTT', buttonPosition: CornerPosition::TopLeft)]);
 
         $this->assertSentJson('POST', 'v2/video/12/subtitle/batch', [
-            ['title' => 'English', 'language' => 'en', 'content' => "1\n00:00:01,000 --> 00:00:02,000\nHi", 'type' => 'srt', 'is_default' => true, 'button_position' => 'top-left'],
+            ['title' => 'English', 'language' => 'en', 'content' => "1\n00:00:01,000 --> 00:00:02,000\nHi", 'type' => 'srt', 'is_default' => true, 'is_ai_generated' => true, 'button_position' => 'top-left'],
             ['title' => 'Dutch', 'language' => 'nl', 'content' => 'WEBVTT', 'is_default' => false],
         ]);
     }
@@ -362,12 +390,12 @@ final class WriteEndpointsTest extends ResourceTestCase
         file_put_contents($path, 'WEBVTT');
 
         try {
-            $input = SubtitleInput::fromFile($path, title: 'English', language: 'en', isDefault: true);
+            $input = SubtitleInput::fromFile($path, title: 'English', language: 'en', isDefault: true, isAiGenerated: false);
         } finally {
             unlink($path);
         }
 
-        $this->assertSame(['title' => 'English', 'language' => 'en', 'content' => 'WEBVTT', 'type' => 'vtt', 'is_default' => true], $input->toArray());
+        $this->assertSame(['title' => 'English', 'language' => 'en', 'content' => 'WEBVTT', 'type' => 'vtt', 'is_default' => true, 'is_ai_generated' => false], $input->toArray());
     }
 
     #[Test]

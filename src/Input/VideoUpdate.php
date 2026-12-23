@@ -72,7 +72,8 @@ final class VideoUpdate
     }
 
     /**
-     * Replaces all tags of the video. At most 10, each at most 128 characters.
+     * Replaces all tags of the video. At most 10, each at most 128 characters. The API answers 422
+     * on `tags.N` for a tag without visible text, for example `<b></b>`, and changes no tags.
      *
      * @param  list<string>  $tags
      */

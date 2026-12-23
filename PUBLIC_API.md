@@ -49,7 +49,7 @@ Get a resource through its `Hihaho` accessor, or through `video($videoId)` for t
 
 The constructor parameters, the static factories and `toArray()` are stable. New constructor parameters are optional and appended last, so a positional call keeps working.
 
-`MarkupButton` throws `InvalidArgumentException` for an enabled button whose action only continues playing or repeats the question, because the API saves such a button switched off.
+`MarkupButton` throws `InvalidArgumentException` for an enabled button whose action only continues playing or repeats the question, because the API saves such a button switched off. `ScrollInteraction` throws it for a `Padding` with a left or right value, because the API drops those for scrolling text.
 
 `InteractionInput` and `QuestionInput` are abstract only to share code. They are sealed by intent: do not subclass them, because the API accepts only the types that the SDK ships.
 
@@ -70,6 +70,7 @@ All in `Hihaho\Sdk\Exceptions`:
 - `HihahoException` (abstract, extends `RuntimeException`)
   - `HttpException` (abstract): `status(): int`, `body(): array` (the decoded JSON body, empty when the body is not JSON) and `headers(): array<string, list<string>>`. The constructor is `new XException(int $status, array $body = [], array $headers = [], ?string $message = null)`; use it to throw an exception from a test fake.
     - `AuthenticationException` (401, or a redirect)
+    - `PaymentRequiredException` (402)
     - `AuthorizationException` (403)
     - `NotFoundException` (404)
     - `ValidationException` (422): `errors(): array<string, list<string>>`

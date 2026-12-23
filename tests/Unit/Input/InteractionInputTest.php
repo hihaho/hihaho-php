@@ -68,11 +68,13 @@ final class InteractionInputTest extends TestCase
 {
     private const array COMMON = ['type', 'title', 'start_time', 'end_time', 'should_fade_volume', ...self::SHARED];
 
-    private const array SHARED = ['ref', 'adaptive_condition.subject_sort_order', 'adaptive_condition.comparison', 'adaptive_condition.percentage', 'adaptive_condition.fallback_action_type', 'adaptive_condition.fallback_action_value', 'adaptive_compare_condition.comparison_mode', 'adaptive_compare_condition.default_action_type', 'adaptive_compare_condition.default_action_value', 'adaptive_compare_condition.targets', 'adaptive_compare_condition.tie_outcomes'];
+    private const array SHARED = ['ref', 'adaptive_condition.subject_sort_order', 'adaptive_condition.comparison', 'adaptive_condition.percentage', 'adaptive_condition.fallback_action_type', 'adaptive_condition.fallback_action_value', 'adaptive_compare_condition.comparison_mode', 'adaptive_compare_condition.default_action_type', 'adaptive_compare_condition.default_action_value', 'adaptive_compare_condition.targets', 'adaptive_compare_condition.tie_outcomes', 'is_ai_generated'];
 
     private const array BOX = ['style.top', 'style.left', 'style.width', 'style.height', 'style.border_radius', 'style.border.border_width', 'style.border.border_style', 'style.border.border_color'];
 
     private const array PAD = ['text_stroke', 'style.padding_top', 'style.padding_bottom', 'style.align_items'];
+
+    private const array SIDE_PAD = ['style.padding_left', 'style.padding_right'];
 
     private const array TEXT = ['text', 'attributes.should_use_vertical_text_orientation'];
 
@@ -112,12 +114,14 @@ final class InteractionInputTest extends TestCase
         $tooltip = new Tooltip('Tip', TooltipPlacement::Top);
         $popup = new Popup(PopupButtonLabel::CustomText, 'Open', '40%', '50%');
         $padding = new Padding(1, 2, AlignItems::Center);
+        $paddingWithSides = new Padding(1, 2, AlignItems::Center, 0, 30);
         $options = new MenuOptions(DisplayLocation::PlayerBar, 'Menu', MenuButtonPosition::TopLeft, true, true);
         $common = [
             'startTime' => 1.5,
             'title' => 'T',
             'shouldFadeVolume' => true,
             'ref' => 'item',
+            'isAiGenerated' => true,
             'adaptiveCondition' => new AdaptiveCondition(1, AdaptiveComparison::AtLeast, 50, AdaptiveAction::jump(90)),
             'adaptiveCompareCondition' => new AdaptiveCompareCondition(AdaptiveCompareMode::Highest, AdaptiveAction::jumpToInteraction(4), [new AdaptiveCompareTarget(1, AdaptiveAction::jumpToEnd())], [new AdaptiveTieOutcome(AdaptiveAction::jumpToQuestion(5), [1, 2])]),
         ];
@@ -144,12 +148,12 @@ final class InteractionInputTest extends TestCase
             ['action.type', 'action.time']];
         yield 'link' => [new LinkInteraction(...$common, endTime: 3, box: $box, tooltip: $tooltip, action: Action::link('https://example.com')), [...self::BOX, ...self::TOOLTIP, ...self::ACTION, ...self::LINK],
             [...self::BOX, ...self::TOOLTIP, 'action.type', 'action.link']];
-        yield 'link video' => [new LinkVideoInteraction(...$common, endTime: 3, box: $box, backgroundColor: '#000', text: 'Go', verticalText: false, textStroke: TextStroke::Black, padding: $padding, fadeIn: true, fadeOut: true, tooltip: $tooltip, action: Action::linkVideo('uuid'), targetStartTime: 4, previousVideoButton: PreviousVideoButtonMode::Everywhere, previousVideoButtonText: 'Back'),
-            [...self::BOX, 'style.background_color', ...self::TEXT, ...self::PAD, ...self::FADE, ...self::TOOLTIP, ...self::ACTION, ...self::LINK, 'action.link_video_target_custom_start_time', 'action.previous_video_button_mode', 'action.previous_video_button_text'],
-            [...self::BOX, ...self::PAD, ...self::TEXT, ...self::FADE, ...self::TOOLTIP, 'style.background_color', 'action.type', 'action.link', 'action.link_video_target_custom_start_time', 'action.previous_video_button_mode', 'action.previous_video_button_text']];
-        yield 'pause' => [new PauseInteraction(...$common, box: $box, backgroundColor: '#000', text: 'Wait', verticalText: true, textStroke: TextStroke::White, padding: $padding, fadeIn: true, fadeOut: true, action: Action::jumpToEnd(), content: PauseContent::Image, imageUrl: '/img/default_image_interaction.png', soundUrl: '/sound/no_audio_sound.mp3', enableSound: true, continueButton: ContinueButtonDisplayMode::TextOnly, continueButtonLeft: '1%', continueButtonTop: '2%', objectFit: ObjectFit::Cover, opacity: 1, clickThrough: true, blockPlayback: true, playGifOnMouseover: true),
-            [...self::BOX, 'style.background_color', ...self::TEXT, ...self::PAD, ...self::FADE, ...self::ACTION, 'content_mode', 'image_url', 'sound_url', 'should_enable_sound', 'continue_button_display_mode', 'style.continue_button_left', 'style.continue_button_top', 'style.object_fit', 'style.opacity', 'attributes.should_click_through', 'should_play_gif_on_mouseover', 'action.should_block_playback'],
-            [...self::BOX, ...self::PAD, ...self::TEXT, ...self::FADE, 'style.background_color', 'style.continue_button_left', 'style.continue_button_top', 'style.object_fit', 'style.opacity', 'attributes.should_click_through', 'should_play_gif_on_mouseover', 'content_mode', 'image_url', 'sound_url', 'should_enable_sound', 'continue_button_display_mode', 'action.type', 'action.should_block_playback']];
+        yield 'link video' => [new LinkVideoInteraction(...$common, endTime: 3, box: $box, backgroundColor: '#000', text: 'Go', verticalText: false, textStroke: TextStroke::Black, padding: $paddingWithSides, fadeIn: true, fadeOut: true, tooltip: $tooltip, action: Action::linkVideo('uuid'), targetStartTime: 4, previousVideoButton: PreviousVideoButtonMode::Everywhere, previousVideoButtonText: 'Back'),
+            [...self::BOX, 'style.background_color', ...self::TEXT, ...self::PAD, ...self::SIDE_PAD, ...self::FADE, ...self::TOOLTIP, ...self::ACTION, ...self::LINK, 'action.link_video_target_custom_start_time', 'action.previous_video_button_mode', 'action.previous_video_button_text'],
+            [...self::BOX, ...self::PAD, ...self::SIDE_PAD, ...self::TEXT, ...self::FADE, ...self::TOOLTIP, 'style.background_color', 'action.type', 'action.link', 'action.link_video_target_custom_start_time', 'action.previous_video_button_mode', 'action.previous_video_button_text']];
+        yield 'pause' => [new PauseInteraction(...$common, box: $box, backgroundColor: '#000', text: 'Wait', verticalText: true, textStroke: TextStroke::White, padding: $paddingWithSides, fadeIn: true, fadeOut: true, action: Action::jumpToEnd(), content: PauseContent::Image, imageUrl: '/img/default_image_interaction.png', soundUrl: '/sound/no_audio_sound.mp3', enableSound: true, continueButton: ContinueButtonDisplayMode::TextOnly, continueButtonLeft: '1%', continueButtonTop: '2%', objectFit: ObjectFit::Cover, opacity: 1, clickThrough: true, blockPlayback: true, playGifOnMouseover: true),
+            [...self::BOX, 'style.background_color', ...self::TEXT, ...self::PAD, ...self::SIDE_PAD, ...self::FADE, ...self::ACTION, 'content_mode', 'image_url', 'sound_url', 'should_enable_sound', 'continue_button_display_mode', 'style.continue_button_left', 'style.continue_button_top', 'style.object_fit', 'style.opacity', 'attributes.should_click_through', 'should_play_gif_on_mouseover', 'action.should_block_playback'],
+            [...self::BOX, ...self::PAD, ...self::SIDE_PAD, ...self::TEXT, ...self::FADE, 'style.background_color', 'style.continue_button_left', 'style.continue_button_top', 'style.object_fit', 'style.opacity', 'attributes.should_click_through', 'should_play_gif_on_mouseover', 'content_mode', 'image_url', 'sound_url', 'should_enable_sound', 'continue_button_display_mode', 'action.type', 'action.should_block_playback']];
         yield 'scroll' => [new ScrollInteraction(...$common, endTime: 3, box: $box, backgroundColor: '#000', text: 'News', verticalText: false, textStroke: TextStroke::None, padding: $padding, fadeIn: true, fadeOut: true, tooltip: $tooltip, action: Action::none(), flyIn: true, scrollDuration: 10, scrollDirection: ScrollDirection::Rtl),
             [...self::BOX, 'style.background_color', ...self::TEXT, ...self::PAD, ...self::FADE, ...self::TOOLTIP, ...self::ACTION, ...self::LINK, 'attributes.should_fly_in', 'attributes.scroll_duration', 'attributes.scroll_direction'],
             [...self::BOX, ...self::PAD, ...self::TEXT, ...self::FADE, ...self::TOOLTIP, 'style.background_color', 'attributes.should_fly_in', 'attributes.scroll_duration', 'attributes.scroll_direction', 'action.type']];
@@ -159,9 +163,9 @@ final class InteractionInputTest extends TestCase
             ['summary_sections', 'locale']];
         yield 'glossary' => [new GlossaryInteraction(...$common, terms: [new GlossaryTerm('Term', 'Definition', ['term'], [['start' => 1.0, 'end' => 2.0]], 1)], locale: Locale::EnUS), ['glossary_terms', 'locale'],
             ['glossary_terms', 'locale']];
-        yield 'text' => [new TextInteraction(...$common, endTime: 3, box: $box, backgroundColor: '#000', text: 'Hi', verticalText: true, textStroke: TextStroke::Black, padding: $padding, fadeIn: true, fadeOut: true, popup: $popup, tooltip: $tooltip, action: Action::delayedJump(5, 2, '#000', '#fff')),
-            [...self::BOX, 'style.background_color', ...self::TEXT, ...self::PAD, ...self::FADE, ...self::POPUP, ...self::TOOLTIP, ...self::ACTION, ...self::LINK],
-            [...self::BOX, ...self::PAD, ...self::TEXT, ...self::FADE, ...self::TOOLTIP, ...self::POPUP, 'style.background_color', 'action.type', 'action.time', 'action.jump_at_position', 'action.activation_style.background_color', 'action.activation_style.text_color']];
+        yield 'text' => [new TextInteraction(...$common, endTime: 3, box: $box, backgroundColor: '#000', text: 'Hi', verticalText: true, textStroke: TextStroke::Black, padding: $paddingWithSides, fadeIn: true, fadeOut: true, popup: $popup, tooltip: $tooltip, action: Action::delayedJump(5, 2, '#000', '#fff')),
+            [...self::BOX, 'style.background_color', ...self::TEXT, ...self::PAD, ...self::SIDE_PAD, ...self::FADE, ...self::POPUP, ...self::TOOLTIP, ...self::ACTION, ...self::LINK],
+            [...self::BOX, ...self::PAD, ...self::SIDE_PAD, ...self::TEXT, ...self::FADE, ...self::TOOLTIP, ...self::POPUP, 'style.background_color', 'action.type', 'action.time', 'action.jump_at_position', 'action.activation_style.background_color', 'action.activation_style.text_color']];
         yield 'zoom' => [new ZoomInteraction(...$common, endTime: 3, box: $box), self::BOX,
             [...self::BOX]];
     }
@@ -336,6 +340,33 @@ final class InteractionInputTest extends TestCase
         $this->assertSame('', Arr::get(new ImageInteraction(startTime: 0, endTime: 1, imageUrl: '/a.png', objectFit: ObjectFit::Default)->toArray(), 'style.object_fit'));
         $this->assertSame('cover', Arr::get(new FrameInteraction(startTime: 0, objectFit: ObjectFit::Cover)->toArray(), 'style.object_fit'));
         $this->assertSame('cover', Arr::get(new PauseInteraction(startTime: 0, objectFit: ObjectFit::Cover)->toArray(), 'style.object_fit'));
+    }
+
+    #[Test]
+    public function left_and_right_padding_are_sent_with_a_zero(): void
+    {
+        $body = new TextInteraction(startTime: 0, endTime: 1, padding: new Padding(left: 0, right: 30))->toArray();
+
+        $this->assertSame(['padding_left' => 0, 'padding_right' => 30], $body['style']);
+    }
+
+    #[Test]
+    #[DataProvider('sidePaddingProvider')]
+    public function a_scroll_interaction_refuses_left_and_right_padding(Padding $padding): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('no left or right padding');
+
+        new ScrollInteraction(startTime: 0, endTime: 1, padding: $padding);
+    }
+
+    /**
+     * @return iterable<string, array{Padding}>
+     */
+    public static function sidePaddingProvider(): iterable
+    {
+        yield 'left' => [new Padding(left: 0)];
+        yield 'right' => [new Padding(right: 10)];
     }
 
     #[Test]

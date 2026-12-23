@@ -11,6 +11,7 @@ use Hihaho\Sdk\Support\Payload;
 final readonly class SessionQuestion
 {
     /**
+     * @param  bool|null  $wasAiJudged  whether the question was set to AI judging when the viewer answered; null for an older answer, for which it is not known
      * @param  list<RubricScore>  $rubricScores
      * @param  list<SessionAnswerAttempt>  $retries
      * @param  array<array-key, mixed>  $raw
@@ -23,6 +24,7 @@ final readonly class SessionQuestion
         public int $scoredPoints,
         public string $answerText,
         public ?bool $isCorrectAnswer,
+        public ?bool $wasAiJudged,
         public ?string $followUp,
         public ?DateTimeImmutable $shownAt,
         public ?DateTimeImmutable $answeredAt,
@@ -47,6 +49,7 @@ final readonly class SessionQuestion
             scoredPoints: $p->int('scored_points'),
             answerText: $p->string('answer_text'),
             isCorrectAnswer: $p->nullableBool('is_correct_answer'),
+            wasAiJudged: $p->nullableBool('was_ai_judged'),
             followUp: $p->nullableString('follow_up'),
             shownAt: $p->date('shown_at'),
             answeredAt: $p->date('answered_at'),

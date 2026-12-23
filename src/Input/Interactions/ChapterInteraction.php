@@ -30,8 +30,9 @@ final readonly class ChapterInteraction extends InteractionInput
         ?string $ref = null,
         ?AdaptiveCondition $adaptiveCondition = null,
         ?AdaptiveCompareCondition $adaptiveCompareCondition = null,
+        ?bool $isAiGenerated = null,
     ) {
-        parent::__construct($ref, $adaptiveCondition, $adaptiveCompareCondition);
+        parent::__construct($ref, $adaptiveCondition, $adaptiveCompareCondition, $isAiGenerated);
     }
 
     public function type(): InteractionType

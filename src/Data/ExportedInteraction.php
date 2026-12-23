@@ -13,6 +13,9 @@ final readonly class ExportedInteraction
 {
     /**
      * @param  int|string|null  $typeValue  raw value; `$type` is null when the SDK does not know it yet
+     * @param  bool|null  $soundIsAiGenerated  whether the sound is AI speech; null for a type without sound
+     * @param  int|null  $paddingLeft  null when the interaction uses its standard padding, or has no left padding
+     * @param  int|null  $paddingRight  null when the interaction uses its standard padding, or has no right padding
      * @param  array<array-key, mixed>  $raw
      */
     public function __construct(
@@ -23,7 +26,11 @@ final readonly class ExportedInteraction
         public ?string $text,
         public float $startTime,
         public ?float $endTime,
+        public bool $isAiGenerated,
         public ?string $soundUrl,
+        public ?bool $soundIsAiGenerated,
+        public ?int $paddingLeft,
+        public ?int $paddingRight,
         private array $raw,
     ) {}
 
@@ -42,7 +49,11 @@ final readonly class ExportedInteraction
             text: $p->nullableString('text'),
             startTime: $p->float('start_time'),
             endTime: $p->nullableFloat('end_time'),
+            isAiGenerated: $p->bool('is_ai_generated'),
             soundUrl: $p->nullableString('sound_url'),
+            soundIsAiGenerated: $p->nullableBool('sound_is_ai_generated'),
+            paddingLeft: $p->object('style')->nullableInt('padding_left'),
+            paddingRight: $p->object('style')->nullableInt('padding_right'),
             raw: $data,
         );
     }

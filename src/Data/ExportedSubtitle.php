@@ -23,6 +23,7 @@ final readonly class ExportedSubtitle
         public int $delayMs,
         public bool $isRtl,
         public bool $isDefault,
+        public bool $isAiGenerated,
         private array $raw,
     ) {}
 
@@ -42,6 +43,7 @@ final readonly class ExportedSubtitle
             delayMs: $p->int('delay'),
             isRtl: $p->bool('is_rtl'),
             isDefault: $p->bool('is_default'),
+            isAiGenerated: $p->bool('is_ai_generated'),
             raw: $data,
         );
     }

@@ -88,7 +88,7 @@ foreach ($export->typedInteractionGroups() as $group) {
 }
 
 foreach ($export->typedQuestions() as $question) {
-    echo $question->text . ' at ' . $question->activeAt . ' seconds';
+    echo $question->text . ($question->isAiGenerated ? ' (made by AI)' : '');
 }
 ```
 
@@ -295,6 +295,8 @@ $hihaho->video(123)->interactions()->createMany([
     new TextInteraction(startTime: 5, endTime: 10, text: 'Skip to the summary', action: Action::jumpToChapterRef('summary')),
 ]);
 ```
+
+Set `isAiGenerated: true` on an interaction, a question or a subtitle track that an AI made. Without it, hihaho stores the item as made by a person.
 
 Every interaction type also takes an `AdaptiveCondition` or an `AdaptiveCompareCondition`, which act on the viewer's score per adaptive subject. Make the subjects in the studio first: the API answers 422 when adaptive testing is off for the video, or when the video has no subject at the given position.
 

@@ -29,12 +29,13 @@ final readonly class OpenQuestion extends QuestionInput
         QuestionSettings $settings = new QuestionSettings(),
         public ?AiReviewStrictness $reviewStrictness = null,
         ?string $ref = null,
+        ?bool $isAiGenerated = null,
     ) {
         if (count($answers) > 20) {
             throw new InvalidArgumentException('A question can have at most 20 answers.');
         }
 
-        parent::__construct($activeAt, $text, $settings, $ref);
+        parent::__construct($activeAt, $text, $settings, $ref, $isAiGenerated);
     }
 
     public function type(): QuestionType
