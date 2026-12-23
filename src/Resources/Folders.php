@@ -20,7 +20,8 @@ final readonly class Folders extends Resource
     }
 
     /**
-     * `externalIdentifier` must be unique in the folder tree.
+     * `externalIdentifier` must be unique in the folder tree. The API answers 422 on `user_id.N` for a
+     * user who is not a member of the folder tree, or whom the token user cannot see.
      *
      * @param  list<int>  $userIds  users of the folder tree to add, at most 100
      */

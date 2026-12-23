@@ -78,6 +78,20 @@ $copy = $hihaho->video(123)->createTranslatedCopy(Locale::DeDE);
 $copy = $hihaho->video(123)->createTranslatedCopy(Locale::DeDE, questionIds: [5, 6], interactionIds: [4]);
 ```
 
+An export holds the interactions, questions, subtitles and groups of a video. The `typed…()` methods read them into objects; the properties, such as `$export->questions`, keep the arrays from the API:
+
+```php
+$export = $hihaho->video(123)->export();
+
+foreach ($export->typedInteractionGroups() as $group) {
+    echo $group->name . ' has ' . count($group->interactions) . ' interactions';
+}
+
+foreach ($export->typedQuestions() as $question) {
+    echo $question->text . ' at ' . $question->activeAt . ' seconds';
+}
+```
+
 ## Folders
 
 ```php

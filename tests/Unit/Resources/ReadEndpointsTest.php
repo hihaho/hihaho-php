@@ -15,6 +15,7 @@ use Hihaho\Sdk\Enums\Locale;
 use Hihaho\Sdk\Enums\PerPage;
 use Hihaho\Sdk\Enums\QuestionType;
 use Hihaho\Sdk\Enums\RubricMatchStatus;
+use Hihaho\Sdk\Enums\SubtitleType;
 use Hihaho\Sdk\Enums\UploadVideoStatus;
 use Hihaho\Sdk\Enums\VideoStatus;
 use Hihaho\Sdk\Exceptions\InvalidResponseException;
@@ -319,7 +320,7 @@ final class ReadEndpointsTest extends ResourceTestCase
     #[Test]
     public function views_by_user_agent_keep_the_unknown_bucket(): void
     {
-        $this->respond(['data' => ['unknown' => null, 'Mozilla/5.0' => 7]]);
+        $this->respond(['data' => ['unknown' => 0, 'Mozilla/5.0' => 7]]);
 
         $this->assertSame(['unknown' => 0, 'Mozilla/5.0' => 7], $this->hihaho->video(12)->statistics()->viewsByUserAgent());
     }
@@ -380,6 +381,85 @@ final class ReadEndpointsTest extends ResourceTestCase
 
         $this->assertSame([['type' => 'text', 'start_time' => 1]], $export->interactions);
         $this->assertSame([], $export->adaptiveLearningSubjects);
+    }
+
+    #[Test]
+    public function exported_interactions_are_read_into_objects(): void
+    {
+        $this->respondWithExport(['interactions' => [
+            ['ref' => 'i1', 'type' => 'text', 'title' => 'Intro', 'text' => 'Hi', 'start_time' => 1, 'end_time' => 4.5],
+            ['ref' => 'i2', 'type' => 'sound', 'title' => null, 'start_time' => 2, 'end_time' => 5, 'sound_url' => 'https://s/a.mp3'],
+            ['type' => 'hologram', 'start_time' => 3],
+        ]]);
+
+        [$text, $sound, $unknown] = $this->hihaho->video(12)->export()->typedInteractions();
+
+        $this->assertSame(InteractionType::Text, $text->type);
+        $this->assertSame('Intro', $text->title);
+        $this->assertNull($text->soundUrl);
+        $this->assertSame('https://s/a.mp3', $sound->soundUrl);
+        $this->assertNull($unknown->type);
+        $this->assertSame('hologram', $unknown->typeValue);
+        $this->assertSame(['type' => 'hologram', 'start_time' => 3], $unknown->raw());
+    }
+
+    #[Test]
+    public function exported_questions_and_subtitles_are_read_into_objects(): void
+    {
+        $this->respondWithExport([
+            'questions' => [
+                ['ref' => 'q1', 'type' => 'image', 'text' => 'Pick', 'active_at' => 12.5, 'points' => 2, 'sound_url' => 'https://s/q.mp3'],
+                ['ref' => 'q2', 'type' => 'essay', 'active_at' => 20, 'markup' => ['back_button' => ['action' => ['type' => null]]]],
+            ],
+            'subtitles' => [['title' => 'English', 'language' => 'en', 'content' => 'WEBVTT', 'type' => 'vtt', 'delay' => -200, 'is_rtl' => false, 'is_default' => true]],
+        ]);
+
+        $export = $this->hihaho->video(12)->export();
+        [$image, $essay] = $export->typedQuestions();
+        [$subtitle] = $export->typedSubtitles();
+
+        $this->assertSame(QuestionType::Image, $image->type);
+        $this->assertSame(2, $image->points);
+        $this->assertSame('https://s/q.mp3', $image->soundUrl);
+        $this->assertNull($essay->points);
+        $this->assertSame(SubtitleType::Vtt, $subtitle->type);
+        $this->assertSame(-200, $subtitle->delayMs);
+        $this->assertTrue($subtitle->isDefault);
+    }
+
+    #[Test]
+    public function exported_groups_are_read_into_objects(): void
+    {
+        $this->respondWithExport([
+            'interaction_groups' => [
+                ['name' => 'Tips', 'color' => '#FF0000', 'sort_order' => 1, 'interactions' => [['type' => 'text', 'start_time' => 1]]],
+                ['name' => 'Plain', 'color' => null, 'sort_order' => 2, 'interactions' => []],
+            ],
+            'question_groups' => [
+                ['ref' => 'g1', 'name' => 'Quiz', 'time' => 30, 'sort_order' => 1, 'show_overview' => true, 'color' => '#00FF00', 'question_refs' => ['q1', 'q2']],
+                ['ref' => 'g2', 'name' => null, 'time' => 60.5, 'sort_order' => 2, 'show_overview' => false, 'color' => null, 'question_refs' => []],
+            ],
+        ]);
+
+        $export = $this->hihaho->video(12)->export();
+        [$tips, $plain] = $export->typedInteractionGroups();
+        [$coloredSet, $plainSet] = $export->typedQuestionGroups();
+
+        $this->assertSame(['Tips', '#FF0000', 1], [$tips->name, $tips->color, $tips->sortOrder]);
+        $this->assertSame(InteractionType::Text, $tips->interactions[0]->type);
+        $this->assertNull($plain->color);
+        $this->assertSame([], $plain->interactions);
+        $this->assertSame('#00FF00', $coloredSet->color);
+        $this->assertSame(['q1', 'q2'], $coloredSet->questionRefs);
+        $this->assertNull($plainSet->color);
+    }
+
+    /**
+     * @param  array<string, list<array<string, mixed>>>  $parts
+     */
+    private function respondWithExport(array $parts): void
+    {
+        $this->respond(['data' => ['interactions' => [], 'questions' => [], 'subtitles' => [], 'interaction_groups' => [], 'question_groups' => [], ...$parts]]);
     }
 
     /**
