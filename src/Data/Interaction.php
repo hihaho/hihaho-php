@@ -15,6 +15,7 @@ final readonly class Interaction
     /**
      * @param  int|string|null  $typeValue  raw value; `$type` is null when the SDK does not know it yet
      * @param  int|string|null  $localeValue  raw value; `$locale` is null when the SDK does not know it yet
+     * @param  float  $soundStartOffset  the second in the sound file where playback starts; 0 for a type other than sound
      * @param  array<array-key, mixed>|null  $action
      * @param  array<array-key, mixed>|null  $style
      * @param  array<array-key, mixed>|null  $attributes
@@ -40,6 +41,7 @@ final readonly class Interaction
         public ?string $image,
         public ?string $imageAlt,
         public ?string $sound,
+        public float $soundStartOffset,
         public ?int $interactionGroupId,
         public ?array $action,
         public ?array $style,
@@ -76,6 +78,7 @@ final readonly class Interaction
             image: $p->nullableString('image'),
             imageAlt: $p->nullableString('image_alt'),
             sound: $p->nullableString('sound'),
+            soundStartOffset: $p->float('sound_start_offset'),
             interactionGroupId: $p->nullableInt('interaction_group_id'),
             action: $p->nullableArray('action'),
             style: $p->nullableArray('style'),

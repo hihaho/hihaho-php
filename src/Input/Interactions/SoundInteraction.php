@@ -7,6 +7,9 @@ use Hihaho\Sdk\Input\Fields;
 
 final readonly class SoundInteraction extends InteractionInput
 {
+    /**
+     * @param  float|null  $soundStartOffset  the second in the sound file where playback starts; the sound plays from there for the length of the interaction
+     */
     public function __construct(
         public float $startTime,
         public float $endTime,
@@ -18,6 +21,7 @@ final readonly class SoundInteraction extends InteractionInput
         ?AdaptiveCondition $adaptiveCondition = null,
         ?AdaptiveCompareCondition $adaptiveCompareCondition = null,
         ?bool $isAiGenerated = null,
+        public ?float $soundStartOffset = null,
     ) {
         parent::__construct($ref, $adaptiveCondition, $adaptiveCompareCondition, $isAiGenerated);
     }
@@ -37,6 +41,7 @@ final readonly class SoundInteraction extends InteractionInput
             'should_fade_volume' => $this->shouldFadeVolume,
             'sound_url' => $this->soundUrl,
             'should_enable_sound' => $this->enableSound,
+            'sound_start_offset' => $this->soundStartOffset,
         ], [
 
             $this->sharedFields(),

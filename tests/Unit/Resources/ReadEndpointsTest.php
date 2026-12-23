@@ -223,6 +223,20 @@ final class ReadEndpointsTest extends ResourceTestCase
     }
 
     #[Test]
+    public function a_sound_interaction_reads_where_its_sound_starts(): void
+    {
+        $this->respond(['data' => [
+            ['id' => 5, 'type' => 'sound', 'sound' => 'https://s/a.mp3', 'sound_start_offset' => 2.75],
+            ['id' => 6, 'type' => 'text', 'sound_start_offset' => 0],
+        ]]);
+
+        $interactions = $this->hihaho->video(12)->interactions()->list()->page()->items;
+
+        $this->assertEqualsWithDelta(2.75, $interactions[0]->soundStartOffset, PHP_FLOAT_EPSILON);
+        $this->assertEqualsWithDelta(0.0, $interactions[1]->soundStartOffset, PHP_FLOAT_EPSILON);
+    }
+
+    #[Test]
     public function a_subtitle_reads_its_ai_mark(): void
     {
         $this->respond(['data' => [
@@ -409,7 +423,7 @@ final class ReadEndpointsTest extends ResourceTestCase
     {
         $this->respondWithExport(['interactions' => [
             ['ref' => 'i1', 'type' => 'text', 'title' => 'Intro', 'text' => 'Hi', 'start_time' => 1, 'end_time' => 4.5, 'is_ai_generated' => true, 'style' => ['padding_left' => 0, 'padding_right' => null]],
-            ['ref' => 'i2', 'type' => 'sound', 'title' => null, 'start_time' => 2, 'end_time' => 5, 'is_ai_generated' => false, 'sound_url' => 'https://s/a.mp3', 'sound_is_ai_generated' => true],
+            ['ref' => 'i2', 'type' => 'sound', 'title' => null, 'start_time' => 2, 'end_time' => 5, 'is_ai_generated' => false, 'sound_url' => 'https://s/a.mp3', 'sound_is_ai_generated' => true, 'sound_start_offset' => 1.25],
             ['type' => 'hologram', 'start_time' => 3],
         ]]);
 
@@ -423,7 +437,9 @@ final class ReadEndpointsTest extends ResourceTestCase
         $this->assertSame(0, $text->paddingLeft);
         $this->assertNull($text->paddingRight);
         $this->assertNull($text->soundIsAiGenerated);
+        $this->assertNull($text->soundStartOffset);
         $this->assertTrue($sound->soundIsAiGenerated);
+        $this->assertEqualsWithDelta(1.25, $sound->soundStartOffset, PHP_FLOAT_EPSILON);
         $this->assertNull($unknown->type);
         $this->assertSame('hologram', $unknown->typeValue);
         $this->assertSame(['type' => 'hologram', 'start_time' => 3], $unknown->raw());
