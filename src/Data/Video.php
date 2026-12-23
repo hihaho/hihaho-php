@@ -9,7 +9,8 @@ use Hihaho\Sdk\Enums\VideoStatus;
 use Hihaho\Sdk\Support\Payload;
 
 /**
- * A video with its player and embed details.
+ * A video with its player and embed details. A setting that is null follows the folder of the video;
+ * its `effective…` property is the value that applies.
  */
 final readonly class Video
 {
@@ -45,6 +46,8 @@ final readonly class Video
         public array $tags,
         public ?bool $shouldAllowSeeking,
         public bool $effectiveShouldAllowSeeking,
+        public ?bool $showsChapterItemsOnTimeline,
+        public bool $effectiveShowsChapterItemsOnTimeline,
         public int|string|null $enableEmbeddingValue,
         public ?Embedding $enableEmbedding,
         public ?array $allowedDomains,
@@ -84,6 +87,8 @@ final readonly class Video
             tags: $p->strings('tags'),
             shouldAllowSeeking: $p->nullableBool('should_allow_seeking'),
             effectiveShouldAllowSeeking: $p->bool('effective_should_allow_seeking'),
+            showsChapterItemsOnTimeline: $p->nullableBool('shows_chapter_items_on_timeline'),
+            effectiveShowsChapterItemsOnTimeline: $p->bool('effective_shows_chapter_items_on_timeline'),
             enableEmbeddingValue: $p->scalar('enable_embedding'),
             enableEmbedding: $p->enum('enable_embedding', Embedding::class),
             allowedDomains: $p->nullableStrings('allowed_domains'),
