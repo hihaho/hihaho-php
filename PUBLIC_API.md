@@ -43,7 +43,7 @@ Get a resource through its `Hihaho` accessor, or through `video($videoId)` for t
 
 ## Request and input classes
 
-- `Hihaho\Sdk\Input`: `VideoUpdate` (`make()`, then `displayName()`, `authorNotes()`, `status()`, `embedding()`, `locale()`, `allowSeeking()`, `addAllowedDomain()`, `removeAllowedDomain()` and `syncTags()`), `StatisticsFilter`, `SubtitleInput` (with `fromFile()`), `AiTaskOptions`.
+- `Hihaho\Sdk\Input`: `VideoUpdate` (`make()`, then `displayName()`, `authorNotes()`, `status()`, `embedding()`, `locale()`, `allowSeeking()`, `showChapterItemsOnTimeline()`, `addAllowedDomain()`, `removeAllowedDomain()` and `syncTags()`), `StatisticsFilter`, `SubtitleInput` (with `fromFile()`), `AiTaskOptions`.
 - `Hihaho\Sdk\Input\Interactions`: `InteractionInput` and one class per interaction type, plus the value objects `Action`, `AdaptiveAction`, `AdaptiveCompareCondition`, `AdaptiveCompareTarget`, `AdaptiveCondition`, `AdaptiveTieOutcome`, `Border`, `Box`, `Chapter`, `GlossaryTerm`, `MenuOptions`, `Padding`, `Popup`, `SummarySection`, `Tooltip`.
 - `Hihaho\Sdk\Input\Questions`: `QuestionInput` and one class per question type, plus `Answer` (with `correct()` and `wrong()`), `AnswerAction`, `EvaluationRubric`, `FeedbackTitle`, `Markup`, `MarkupButton`, `QuestionActions`, `QuestionSettings`.
 

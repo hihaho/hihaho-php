@@ -109,7 +109,8 @@ final class ReadEndpointsTest extends ResourceTestCase
             'thumbnails' => ['big' => 'b.jpg', 'small' => 's.jpg'], 'uuid' => 'abc', 'video_container_id' => 7,
             'video_container' => self::folderRow(), 'start_time' => 0, 'locale' => 'nl_NL', 'end_time' => 60000,
             'duration' => 60000, 'tags' => ['a', 'b'], 'updated_at' => '2026-10-15 14:09:51', 'should_allow_seeking' => null,
-            'effective_should_allow_seeking' => true, 'enable_embedding' => 'my_websites', 'allowed_domains' => ['hihaho.com'],
+            'effective_should_allow_seeking' => true, 'shows_chapter_items_on_timeline' => null,
+            'effective_shows_chapter_items_on_timeline' => true, 'enable_embedding' => 'my_websites', 'allowed_domains' => ['hihaho.com'],
             'container_allowed_domains' => null, 'effective_allowed_domains' => ['hihaho.com'],
         ]]);
 
@@ -117,6 +118,8 @@ final class ReadEndpointsTest extends ResourceTestCase
 
         $this->assertRequested('GET', 'v2/video/12');
         $this->assertSame(Locale::NlNL, $video->locale);
+        $this->assertNull($video->showsChapterItemsOnTimeline);
+        $this->assertTrue($video->effectiveShowsChapterItemsOnTimeline);
         $this->assertSame(Embedding::MyWebsites, $video->enableEmbedding);
         $this->assertSame(['a', 'b'], $video->tags);
         $this->assertSame('b.jpg', $video->thumbnails->big);

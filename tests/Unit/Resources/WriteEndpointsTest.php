@@ -72,6 +72,27 @@ final class WriteEndpointsTest extends ResourceTestCase
     }
 
     #[Test]
+    #[DataProvider('chapterItemsOnTimelineProvider')]
+    public function an_update_sets_or_resets_the_chapters_on_the_timeline(?bool $show): void
+    {
+        $this->respond(['data' => ['id' => 12]]);
+
+        $this->hihaho->video(12)->update(VideoUpdate::make()->showChapterItemsOnTimeline($show));
+
+        $this->assertSentJson('PUT', 'v2/video/12', ['shows_chapter_items_on_timeline' => $show]);
+    }
+
+    /**
+     * @return iterable<string, array{bool|null}>
+     */
+    public static function chapterItemsOnTimelineProvider(): iterable
+    {
+        yield 'on' => [true];
+        yield 'off' => [false];
+        yield 'folder setting' => [null];
+    }
+
+    #[Test]
     public function more_than_ten_tags_are_refused(): void
     {
         $this->expectException(InvalidArgumentException::class);
